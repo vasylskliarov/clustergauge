@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClusterGauge — Read-only diagnostics for GridGain CE and Apache Ignite</title>
+  <meta name="description" content="Compare cluster snapshots, spot a missing server and inspect one cache at a time. Run ClusterGauge locally with two offline demo profiles.">
+  <meta name="author" content="Vasyl Skliarov">
+  <meta name="theme-color" content="#081d23">
+  <link rel="canonical" href="https://vasylskliarov.github.io/clustergauge/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ClusterGauge — See what changed in your cluster">
+  <meta property="og:description" content="Portable, read-only diagnostics for GridGain Community Edition and Apache Ignite. An independent open-source project by Vasyl Skliarov.">
+  <meta property="og:url" content="https://vasylskliarov.github.io/clustergauge/">
+  <meta property="og:image" content="https://vasylskliarov.github.io/clustergauge/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ClusterGauge by Vasyl Skliarov. An illustration of a cluster with one missing server.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./site.css">
+  <script src="./site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="./"><img width="35" height="35" src="./mark.svg" alt="">ClusterGauge</a>
+      <div class="anchors">
+        <a href="#tour">Walkthrough</a>
+        <a href="#compatibility">Compatibility</a>
+        <a href="#start">Quick start</a>
+      </div>
+      <a class="github" href="https://github.com/vasylskliarov/clustergauge">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 8v8M18 8v1q0 4-6 4t-6 4"/><circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/>
+        </svg>GitHub <span aria-hidden="true">↗</span>
+      </a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="headline">
+      <div class="wrap intro">
+        <div class="pitch">
+          <div class="eyebrow"><i></i> Read-only cluster diagnostics</div>
+          <h1 id="headline">See what<br><em>changed.</em></h1>
+          <p>Compare snapshots, spot a missing server and inspect one cache at a time in GridGain Community Edition or Apache Ignite.</p>
+          <div class="actions">
+            <a class="btn primary" href="#start"><span class="terminal" aria-hidden="true">›_</span>Run locally</a>
+            <a class="btn secondary" id="watch" href="./walkthrough.webm">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M4 3Q4 1 6 2L16 8Q18 9 16 10L6 16Q4 17 4 15Z" fill="currentColor"/></svg>Watch demo
+            </a>
+          </div>
+          <div class="credit">Open source <span>·</span> Apache 2.0 <span>·</span> By <a href="https://github.com/vasylskliarov">Vasyl Skliarov</a></div>
+        </div>
+        <figure class="diagram" aria-label="Interactive synthetic cluster illustration">
+          <svg viewBox="0 0 730 445" class="cluster" aria-hidden="true">
+            <defs>
+              <pattern id="grid" width="74" height="38" patternUnits="userSpaceOnUse" x="10" y="6">
+                <path d="M0 0 74 38M74 0 0 38" stroke="#6deacf" opacity=".12" stroke-width="1"/>
+                <circle cx="37" cy="19" r="1.6" fill="#6deacf" opacity=".35"/>
+              </pattern>
+              <radialGradient id="mask-fill"><stop offset=".6" stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
+              <mask id="fade"><ellipse cx="360" cy="225" rx="385" ry="220" fill="url(#mask-fill)"/></mask>
+              <linearGradient id="top" x2=".8" y2=".85"><stop stop-color="#58efd1"/><stop offset=".5" stop-color="#1a948b"/><stop offset="1" stop-color="#0c535c"/></linearGradient>
+              <linearGradient id="left"><stop stop-color="#15867e"/><stop offset="1" stop-color="#093941"/></linearGradient>
+              <linearGradient id="right"><stop stop-color="#072830"/><stop offset="1" stop-color="#0d5055"/></linearGradient>
+              <linearGradient id="lid"><stop stop-color="#c4fff1"/><stop offset="1" stop-color="#45dfc3"/></linearGradient>
+              <radialGradient id="light"><stop stop-color="#1ef5bd" stop-opacity=".32"/><stop offset="1" stop-color="#1ef5bd" stop-opacity="0"/></radialGradient>
+              <path id="rhombus" d="M-62 -3 -6 -32 Q0 -35 6 -32 L62 -3 Q68 0 62 3 L6 32 Q0 35 -6 32 L-62 3 Q-68 0 -62 -3Z"/>
+              <g id="blade" stroke-linejoin="round">
+                <path d="M-65 0V17Q-65 19 -62 21L-6 50Q-3 52 0 52V33L-62 3Z" fill="url(#left)" stroke="#50cebc"/>
+                <path d="M65 0V17Q65 19 62 21L6 50Q3 52 0 52V33L62 3Z" fill="url(#right)" stroke="#258c8c"/>
+                <use href="#rhombus" fill="#0d4247" stroke="#61ffdd" stroke-width="2.2"/>
+                <path d="M-56 13 -47 18M-41 21 -33 25" stroke="#95ffdd" stroke-linecap="round" stroke-width="3.5"/>
+                <path d="M12 35V41 M17 32V38 M22 30V36 M27 27V33 M32 25V31 M37 22V28 M42 20V26 M47 17V23 M52 15V21" stroke="#56bdb0" stroke-width="1.8"/>
+              </g>
+              <g id="rack">
+                <ellipse cy="84" rx="115" ry="60" fill="url(#light)"/>
+                <use href="#rhombus" transform="translate(0 72) scale(1.16)" fill="#0c343a" stroke="#22af9e" stroke-width="1.2"/>
+                <use href="#blade" y="47"/><use href="#blade" y="23"/><use href="#blade"/>
+                <use href="#rhombus" fill="url(#top)" stroke="url(#lid)" stroke-width="1.8"/>
+                <use href="#rhombus" transform="scale(.82)" fill="none" stroke="#9effee" stroke-opacity=".48"/>
+                <g stroke="#adfff0" stroke-width="1.6" fill="#068e80">
+                  <path d="M-19 0 0 -10 19 0 0 10Z"/>
+                  <path d="M-12 0 0 -6 12 0 0 6Z" fill="#affff1"/>
+                </g>
+              </g>
+            </defs>
+            <rect width="730" height="445" fill="url(#grid)" mask="url(#fade)"/>
+            <g fill="none" stroke-width="1.8" stroke-linejoin="round">
+              <path d="M50 281 172 219 320 143 468 219 616 295 686 259 M172 219 320 295 468 219 M320 295 186 364 99 320M468 219 623 139 668 162 M320 143 217 90 157 121" stroke="#19a89a"/>
+              <path d="M42 278 172 211 320 135 468 211 616 287 678 255 M326 300 188 371" stroke="#1d766e"/>
+              <path d="M320 295 468 371 616 295" class="broken"/>
+            </g>
+            <g fill="#8cfbe4"><circle cx="50" cy="281" r="3.6"/><circle cx="686" cy="259" r="3.6"/><circle cx="99" cy="320" r="3.6"/><circle cx="668" cy="162" r="3.6"/><circle cx="157" cy="121" r="3.6"/></g>
+            <use href="#rack" x="320" y="71"/><use href="#rack" x="172" y="147"/>
+            <use href="#rack" x="468" y="147"/><use href="#rack" x="320" y="223"/>
+            <use href="#rack" x="616" y="223"/>
+            <use class="sixth" href="#rack" x="468" y="299"/>
+            <g class="missing">
+              <g transform="translate(468 299)" fill="#ffb857" fill-opacity=".07" stroke="#ffbc65" stroke-width="2" stroke-dasharray="6 5">
+                <use href="#rhombus" y="66"/>
+                <path d="M-65 0V66L0 99 65 66V0L0 33Z M0 33V99"/>
+                <use href="#rhombus"/>
+                <path d="M-10 -5 10 5M-10 5 10 -5" stroke-dasharray="none" stroke-width="4.5" stroke-linecap="round"/>
+              </g>
+              <path d="M534 358 566 375H590" stroke="#ffc172" stroke-width="1.7" fill="none"/>
+              <circle cx="534" cy="358" r="3.5" fill="#ffc172"/>
+              <text x="600" y="381" fill="#ffca85" font-weight="600" font-size="20" font-family="monospace">west-06</text>
+            </g>
+          </svg>
+          <figcaption>
+            <div class="switch" role="group" aria-label="Demo cluster">
+              <button type="button" aria-pressed="false" data-profile="east">Atlas East</button>
+              <button type="button" aria-pressed="true" data-profile="west">Boreal West</button>
+            </div>
+            <div class="reading" aria-live="polite" aria-atomic="true"><strong>5 of 6 servers</strong> <span>Degraded</span></div>
+          </figcaption>
+          <div class="simulated">Synthetic demo</div>
+        </figure>
+      </div>
+    </section>
+
+    <section id="tour" class="wrap section" aria-labelledby="tour-title">
+      <div class="eyebrow"><i></i> Offline walkthrough</div>
+      <h2 id="tour-title">Trace a missing server</h2>
+      <div class="walk">
+        <div class="steps" role="group" aria-label="Walkthrough screenshots">
+          <button aria-pressed="true" data-image="fleet">
+            <b>01</b><span><strong>Check both clusters</strong>Atlas East has all six servers. Boreal West reports five and has switched to read-only mode.</span>
+          </button>
+          <button aria-pressed="false" data-image="cache">
+            <b>02</b><span><strong>Inspect one cache</strong>Search for orders and request its count. There are 12,430 primary entries in this sample.</span>
+          </button>
+          <button aria-pressed="false" data-image="changes">
+            <b>03</b><span><strong>Compare snapshots</strong>Find west-06 in the list of departed nodes. A reset means the reads counter can’t give a reliable rate.</span>
+          </button>
+        </div>
+        <figure class="screen">
+          <a id="zoom" href="./fleet.png" aria-label="Enlarge the selected screenshot"><img id="screenshot" src="./fleet.png" width="1280" height="720" alt="Fleet overview. Atlas East is healthy and Boreal West is degraded."></a>
+          <figcaption><span id="caption" aria-live="polite">Fleet overview</span> <span>Offline demo · Select image to enlarge</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="compatibility" class="tinted section" aria-labelledby="compat-title">
+      <div class="wrap split">
+        <div>
+          <div class="eyebrow"><i></i> Compatibility</div>
+          <h2 id="compat-title">What’s been tested</h2>
+          <p>Local, disposable test clusters only. Remote deployments, OpenShift and multi-server clusters still need verification.</p>
+          <a class="textlink" href="https://github.com/vasylskliarov/clustergauge#local-verification">Verification notes ↗</a>
+        </div>
+        <div class="targets">
+          <article>
+            <h3>GridGain Community Edition 8.9.39</h3>
+            <p>Experimental Thin Client with TLS and built-in login. Checked active and inactive states, one server, two empty caches and a selected primary count. REST tested separately with the optional HTTP module.</p>
+          </article>
+          <article>
+            <h3>Apache Ignite 2.17.0</h3>
+            <p>REST checked on two independent local clusters. Compared server and client roles, cache visibility and a selected count with the Java API.</p>
+          </article>
+          <article>
+            <h3>Desktop builds</h3>
+            <p>Browser flow tested on macOS Apple Silicon. Linux ARM64 passed a headless launch test. Windows, Intel Mac and Linux x64 builds await runtime checks.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="start" class="wrap section split" aria-labelledby="start-title">
+      <div>
+        <div class="eyebrow"><i></i> Quick start</div>
+        <h2 id="start-title">Run it locally</h2>
+        <p>The preview is unsigned. It opens a dashboard in your browser with synthetic data. No account or live cluster is needed.</p>
+        <a class="textlink" href="https://github.com/vasylskliarov/clustergauge#run-the-offline-demo">Read the setup guide ↗</a>
+      </div>
+      <div class="start">
+        <h3>From a local preview ZIP</h3>
+        <ol>
+          <li>Choose your OS and processor, verify the SHA-256 checksum and extract the ZIP. There’s no public download yet.</li>
+          <li>Open <code>ClusterGauge.exe</code> on Windows or run <code>./ClusterGauge</code> in the extracted folder on macOS or Linux.</li>
+          <li>If the browser stays closed, use the local address printed in the terminal. Press <kbd>Ctrl+C</kbd> to stop.</li>
+        </ol>
+        <h3>From source</h3>
+        <p>With Go installed, open a terminal in the source folder containing <code>go.mod</code> and run</p>
+        <pre><code>go run .</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="./"><img width="31" height="31" src="./mark.svg" alt="">ClusterGauge</a>
+      <a href="https://github.com/vasylskliarov">Vasyl Skliarov ↗</a>
+      <a href="mailto:skliarov.dev@gmail.com">Contact</a>
+      <a href="https://github.com/vasylskliarov/clustergauge/blob/main/LICENSE">Apache 2.0</a>
+      <small>Independent project. No affiliation with GridGain Systems or the Apache Software Foundation.</small>
+    </div>
+  </footer>
+  <dialog aria-labelledby="viewer-title">
+    <div class="bar"><h3 id="viewer-title">Offline demo</h3><button type="button" id="close">Close <span aria-hidden="true">×</span></button></div>
+    <video controls playsinline preload="none" poster="./fleet.png" aria-label="Silent walkthrough of the two offline clusters"></video>
+    <img id="full" hidden alt="">
+    <p id="transcript">The demo compares the two clusters, opens Boreal West, filters caches by “order” and loads 12,430 primary entries. Changes shows the missing server, the new state and a reset reads counter.</p>
+  </dialog>
+</body>
+</html>

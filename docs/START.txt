@@ -1,0 +1,21 @@
+ClusterGauge  |  Local preview
+Vasyl Skliarov  |  https://github.com/vasylskliarov
+
+1. Choose the archive for your OS and processor. Verify the ZIP against
+   the SHA256SUMS supplied with the same preview. Extract all files.
+2. Start ClusterGauge.exe on Windows. On macOS or Linux, open a terminal
+   in the extracted folder and run ./ClusterGauge
+3. The demo opens in your browser. If it does not, copy the printed
+   http://127.0.0.1 address including its port. Keep the terminal open.
+   Press Ctrl+C to stop.
+
+No installation, Go, Java, administrator privileges or cluster connection
+are needed for the demo. This preview is unsigned. If local policy blocks
+the executable, do not bypass the warning.
+
+Open Boreal West, choose Caches, search for orders and load the entry count.
+Then open Changes to compare the current reading with the last healthy one.
+Saved snapshots stay in this tab until reload.
+
+This is an independent project. For integration limits and profile settings,
+see the README supplied with the source. Use only approved endpoints.

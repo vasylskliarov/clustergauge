@@ -1,0 +1,73 @@
+name: ClusterGauge checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --ignore-scripts
+      - run: npm run build && git diff --exit-code -- web/
+      - run: npm test
+      - run: go vet ./... && go test -race ./...
+      - run: go build -o bin/clustergauge .
+      - run: npm run test:browser
+      - run: npm run test:marketing
+      - run: npm run test:ignite
+      - name: Verify repeatable packaging on the same toolchain
+        run: |
+          python3 scripts/package.py
+          cp dist/preview/SHA256SUMS "$RUNNER_TEMP/first-build"
+          python3 scripts/package.py
+          cd dist/preview
+          sha256sum -c SHA256SUMS
+          cmp "$RUNNER_TEMP/first-build" SHA256SUMS
+          python3 ../../scripts/smoke-archive.py --directory . --expect linux-amd64
+
+  native:
+    name: Launch ZIP on ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-2025, target: windows-amd64}
+          - {runner: macos-15, target: darwin-arm64}
+          - {runner: macos-15-intel, target: darwin-amd64}
+          - {runner: ubuntu-24.04, target: linux-amd64}
+          - {runner: ubuntu-24.04-arm, target: linux-arm64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Package, verify, extract and launch on this OS
+        shell: bash
+        run: |
+          python=python3
+          if [[ "$RUNNER_OS" = Windows ]]; then python=python; fi
+          "$python" scripts/package.py --target ${{ matrix.target }}
+          "$python" scripts/smoke-archive.py --directory dist/smoke --expect ${{ matrix.target }}
