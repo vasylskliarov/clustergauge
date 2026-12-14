@@ -1,5 +1,20 @@
 # ClusterGauge — portable Apache Ignite 2.17 diagnostics
 
+## Additional disposable compatibility checks
+
+| Fixture | Reproduction | Evidence |
+| --- | --- | --- |
+| GridGain Community Edition 8.9.39, stock modules | `sh tests/gridgain/check.sh` after pulling `gridgain/community:8.9.39-openjdk17` | Thin on container loopback, state and server ID, empty visible inventory. No HTTP listener. |
+| Same CE version with two empty synthetic caches and optional HTTP | Second isolated container in the same script | Thin and REST observations checked against the bundled Java client. |
+| CE 8.9.39 with TLS and built-in authentication | `sh tests/gridgain/secure.sh` | Java and Go agreed on INACTIVE and ACTIVE states, server UUID, two visible synthetic caches and 37 primary orders. Wrong password, untrusted certificate and wrong hostname rejected. |
+| Apache Ignite 2.17.0 | `npm run test:ignite` after building the binary | Loopback REST and browser comparison with the Java API. |
+
+The native thin subset is experimental. Plaintext requires numeric loopback and explicit local-test opt-in. Secure profiles use `thin+tls://` and require a verified certificate, matching hostname and credentials from a pipe. The Java reference is test-only. No trial, commercial edition, production endpoint or external cluster is part of these checks.
+
+GridGain CE is the primary preview target. Only the disposable Java test server activates its own fresh isolated node and seeds 37 orders and 3 products. The Go app contains no seeding or activation command. Real deployments and OpenShift remain unverified. See the [preview check record](docs/preview-checks.md) and [release review](docs/release-review.md) for exact scope, platform checks and outstanding work.
+
+## Original Ignite requirements
+
 Build a standalone read-only developer tool. First answer: “Is the cluster in the expected state, what changed since my last known-good snapshot, and which cache or node should I inspect next?” This is not an Ignite administration console. Do not connect to employer systems or use employer data, hosts, code or credentials. Only synthetic fixtures and explicitly authorized disposable test clusters. No publication in this assignment.
 
 ## Platform and UI

@@ -1,0 +1,97 @@
+name: ClusterGauge checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: local
+  GOWORK: 'off'
+
+jobs:
+  verify:
+    outputs:
+      artifact_id: ${{ steps.bundle.outputs.artifact-id }}
+      manifest_sha256: ${{ steps.digest.outputs.sha256 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.26.12"
+          cache: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --ignore-scripts
+      - run: npm run build && git diff --exit-code -- web/
+      - run: npm test
+      - run: go vet ./... && go test -race ./...
+      - run: go build -o bin/clustergauge .
+      - run: npm run test:browser
+      - run: npm run test:marketing
+      - run: npm run test:ignite
+      - name: Package all targets and compare repeat builds
+        id: digest
+        run: |
+          python3 scripts/package.py
+          cp dist/v0.1.0/SHA256SUMS "$RUNNER_TEMP/first-build"
+          python3 scripts/package.py
+          cd dist/v0.1.0
+          sha256sum -c SHA256SUMS
+          cmp "$RUNNER_TEMP/first-build" SHA256SUMS
+          echo "sha256=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - run: python3 -B tests/test_distribution.py -v
+      - name: Transfer the exact candidate set to the native checks
+        id: bundle
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: clustergauge-v0.1.0-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            dist/v0.1.0/clustergauge-v0.1.0-*.zip
+            dist/v0.1.0/SHA256SUMS
+            dist/v0.1.0/PROVENANCE.json
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+  native:
+    needs: verify
+    name: Launch ZIP on ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-2025, target: windows-amd64}
+          - {runner: macos-15, target: darwin-arm64}
+          - {runner: macos-15-intel, target: darwin-amd64}
+          - {runner: ubuntu-24.04, target: linux-amd64}
+          - {runner: ubuntu-24.04-arm, target: linux-arm64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact_id }}
+          digest-mismatch: error
+          path: dist/v0.1.0
+      - name: Verify all checksums and launch the native ZIP without rebuilding
+        shell: bash
+        env:
+          MANIFEST_SHA256: ${{ needs.verify.outputs.manifest_sha256 }}
+        run: |
+          python=python3
+          if [[ "$RUNNER_OS" = Windows ]]; then python=python; fi
+          "$python" scripts/smoke-archive.py --expect ${{ matrix.target }} --manifest-sha256 "$MANIFEST_SHA256"
