@@ -1,10 +1,39 @@
-# ClusterGauge v0.1.0 candidate checks
+# ClusterGauge v0.1.0 verification
 
-Verified on December 14, 2026. This is an unsigned local build. Nothing was uploaded to a release service or registry.
+[Release downloads](https://github.com/vasylskliarov/clustergauge/releases/tag/v0.1.0) · [GitHub Actions run 49248060798](https://github.com/vasylskliarov/clustergauge/actions/runs/49248060798) · [Launch instructions](../README.md#run-the-offline-demo)
 
-## Source and packaging
+## Platform matrix
 
-The working copy contained unpublished files. A temporary Git index captured tracked and non-ignored new source files. `git checkout-index --all` populated a fresh directory with no `node_modules`, `bin` or `dist`. The original Git index and HEAD were left untouched. The checks below ran in the clean source copy on macOS arm64 with [Go 1.26.12](https://go.dev/doc/devel/release#go1.26.12), Node.js 24.22.3, JDK 21, Maven 3.9.9, Python 3.9.6 and zlib 1.2.12. No hosted workflow run has been observed for this candidate. The [official Go archive](https://go.dev/dl/) for darwin-arm64 was verified against SHA-256 `8b4ad658d0e26c675a8ea1577dd19720e0abaa71d1b74745fb780e271889674d` before extraction in a local tools directory. No system toolchain was replaced.
+On December 14, 2026, all five native jobs passed. The SHA-256 hashes of the five published ZIPs and the checksum manifest matched the values printed by these jobs. The local column records pre-release checks, including cross-compilation on an Apple silicon Mac.
+
+| Target | ZIP suffix | Earlier local checks | Published ZIP on GitHub Actions |
+| --- | --- | --- | --- |
+| macOS Apple silicon | `darwin-arm64` | Native launch, HTTP and Chrome | [Passed on macOS ARM64](https://github.com/vasylskliarov/clustergauge/actions/runs/49248060798/job/151512157639) |
+| macOS Intel | `darwin-amd64` | Cross-build and checksum | [Passed on macOS Intel](https://github.com/vasylskliarov/clustergauge/actions/runs/49248060798/job/151512157897) |
+| Linux ARM64 | `linux-arm64` | Container launch and HTTP as UID 65534 without external networking | [Passed on Linux ARM64](https://github.com/vasylskliarov/clustergauge/actions/runs/49248060798/job/151512157781) |
+| Linux x64 | `linux-amd64` | Cross-build and checksum | [Passed on Linux x64](https://github.com/vasylskliarov/clustergauge/actions/runs/49248060798/job/151512157751) |
+| Windows x64 | `windows-amd64` | Cross-build and checksum | [Passed on Windows Server 2025 x64](https://github.com/vasylskliarov/clustergauge/actions/runs/49248060798/job/151512157651) |
+
+The [build job](https://github.com/vasylskliarov/clustergauge/actions/runs/49248060798/job/151510888424) ran the browser and Ignite tests, packaged twice with Go 1.26.12 and compared the manifests. It sent one set of files to the five runners. Each [native check](../scripts/smoke-archive.py) verified the manifest digest, all six listed hashes, and the matching executable's hash and version. It launched that executable with `-open=false` and checked embedded UI files, both demo profiles and the selected `orders` count over loopback HTTP. No native job rebuilt the app or exercised desktop browser launch.
+
+## Verify the published files
+
+For a single ZIP, follow the [per-platform instructions](../README.md#run-the-offline-demo). For the full check, put the five [v0.1.0 ZIPs](https://github.com/vasylskliarov/clustergauge/releases/tag/v0.1.0), [PROVENANCE.json](https://github.com/vasylskliarov/clustergauge/releases/download/v0.1.0/PROVENANCE.json) and [SHA256SUMS](https://github.com/vasylskliarov/clustergauge/releases/download/v0.1.0/SHA256SUMS) in one directory. Use the original filenames. GitHub's two source archives are outside this set.
+
+1. In that directory run `shasum -a 256 SHA256SUMS` on macOS or `sha256sum SHA256SUMS` on Linux. In PowerShell use `Get-FileHash .\SHA256SUMS -Algorithm SHA256`. Compare the entire result with the manifest hash recorded in the jobs above, ignoring letter case. Stop on a mismatch.
+2. On macOS run `shasum -a 256 -c SHA256SUMS`. On Linux run `sha256sum -c SHA256SUMS`. Expect six `OK` lines, one for each ZIP and one for the provenance file. In PowerShell, use `Get-FileHash` on each listed file and compare the hash to its line in the manifest.
+
+**SHA-256 of the published SHA256SUMS**
+
+```text
+e2770a67c00129732d71388e5c8910ff254e9e1f619ef80e9a622947b2232367
+```
+
+All six entries passed when checked against the downloaded files. The archive contents also matched the hashes in `PROVENANCE.json` for each executable, `LICENSE` and `docs/START.txt` (packaged as `START.txt`). These checks establish byte integrity against the reference hashes. The binaries are unsigned and the macOS builds are not notarized.
+
+## Earlier local build
+
+The following commands and manifest digest refer only to the pre-release build. The working copy contained unpublished files. A temporary Git index captured tracked and non-ignored new source files. `git checkout-index --all` populated a fresh directory with no `node_modules`, `bin` or `dist`. The original Git index and HEAD were left untouched. The checks below ran in the clean source copy on macOS arm64 with [Go 1.26.12](https://go.dev/doc/devel/release#go1.26.12), Node.js 24.22.3, JDK 21, Maven 3.9.9, Python 3.9.6 and zlib 1.2.12. The [official Go archive](https://go.dev/dl/) for darwin-arm64 was verified against SHA-256 `8b4ad658d0e26c675a8ea1577dd19720e0abaa71d1b74745fb780e271889674d` before extraction in a local tools directory. No system toolchain was replaced.
 
 ```sh
 export GOTOOLCHAIN=local
@@ -30,31 +59,15 @@ python3 scripts/smoke-archive.py --expect darwin-arm64 --manifest-sha256 75b5c95
 - Each v0.1.0 ZIP contains only the executable, `LICENSE` and `START.txt`. The five ZIPs, `PROVENANCE.json` and `SHA256SUMS` were each compared with `cmp` against a separate build in the original directory. All matched byte for byte. Reproducibility across toolchain versions has not been tested.
 - The macOS arm64 ZIP was extracted with `unzip`. Its executable matched the build and started in demo mode with `./ClusterGauge -open=false`.
 
-The manifest digest above belongs only to this local candidate. A rebuilt set must use the authenticated manifest digest from its own build. Four distribution tests verified source hashes and rejection of an altered manifest, a changed ZIP for a different platform and a mismatched extracted binary. The local [workflow](../.github/workflows/checks.yml) passed `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/checks.yml`. Static validation supplies no runner results.
-
-## Platform matrix
-
-| Target | Local v0.1.0 artifact | Hosted v0.1.0 | Outstanding |
-| --- | --- | --- | --- |
-| macOS ARM64 | Extracted, version, HTTP and browser flow | Pending | Clean machine and signing |
-| Linux ARM64 | Extracted, version and HTTP under UID 65534 without external networking | Pending | Desktop browser |
-| macOS Intel | Cross-compiled, checksum verified | Pending | Native launch and browser |
-| Linux x64 | Cross-compiled, checksum verified | Pending | Native launch and browser |
-| Windows x64 | Cross-compiled, checksum verified | Pending | Standard-user launch and browser |
+Use the [published digest](#verify-the-published-files) for release downloads. Four distribution tests covered source hashes and rejected an altered manifest, a changed ZIP for a different platform and a mismatched extracted binary. The [workflow](../.github/workflows/checks.yml) also passed `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/checks.yml` locally.
 
 ### Earlier preview evidence
 
-The [previous PR run](https://github.com/vasylskliarov/clustergauge/actions/runs/49245265976) passed native ZIP startup on all five runners. Each runner built its own preview with Go 1.27.5. These were different files from this Go 1.26.12 candidate. The overall run failed. The [Ignite step](https://github.com/vasylskliarov/clustergauge/actions/runs/49245265976/job/151501473967) reported an unhandled stdin write to a closed pipe at teardown. The original startup failure cannot be determined from that log.
-
-The local fix closes stdin once with EOF, reports fixture diagnostics and exit code or signal, and preserves the original assertion as the error cause. Maven diagnostics go to stderr. Regression tests include an early exit, a broken pipe during an assertion, a late nonzero exit and clean shutdown with unchanged reference data. The full integration test stays enabled. A fresh run on the patched commit is required.
-
-### Candidate workflow
-
-The CI build compares two package runs, then transfers one set of five archives, their provenance record and `SHA256SUMS` using the [artifact ID](https://github.com/actions/download-artifact). Each native job verifies the same manifest digest passed directly by the build job and all six hashes before extracting the matching executable. The launch test checks its hash, version, embedded UI, two demo profiles and selected count. There is no native recompilation or release step. Only the exact set from a successful observed run may be described as tested by CI.
+[Run 49245265976](https://github.com/vasylskliarov/clustergauge/actions/runs/49245265976) used separate preview builds and failed during [Ignite fixture teardown](https://github.com/vasylskliarov/clustergauge/actions/runs/49245265976/job/151501473967). The fixture now reports early exits and closed pipes while preserving the original assertion. The [release verification job](https://github.com/vasylskliarov/clustergauge/actions/runs/49248060798/job/151510888424) passed with the Ignite integration test enabled.
 
 ## Website and media
 
-The site is local and served at `/clustergauge/`. The browser tests covered 1440×960 and 390×844, including a reduced-motion mobile run. They checked keyboard navigation, the two synthetic cluster diagrams, screenshot switching and enlargement, video playback on demand, Escape, focus restoration, the startup link, document width, local assets, canonical URL and Open Graph image. The share card measured 1200×630. This is viewport emulation in desktop Chrome, without physical mobile devices or a public Pages deployment.
+The local test server used `/clustergauge/`. The browser tests covered 1440×960 and 390×844, including a reduced-motion mobile run. They checked keyboard navigation, the two synthetic cluster diagrams, screenshot switching and enlargement, video playback on demand, Escape, focus restoration, the startup link, document width, local assets, canonical URL and Open Graph image. The share card measured 1200×630. The [public Pages site](https://vasylskliarov.github.io/clustergauge/) was also checked in Chrome at both widths after deployment. These are desktop browser viewports. Physical mobile devices remain untested.
 
 The following commands refreshed local media and review screenshots in the working directory. The silent 1280×720 recording runs about 19 seconds and uses only demo profiles. FFmpeg is needed only to regenerate the video.
 
@@ -80,11 +93,11 @@ sh scripts/smoke-linux.sh
 | --- | --- |
 | Stock CE | Version 8.9.39, one ACTIVE server and zero visible caches. Thin matched Java. HTTP had no listener. |
 | Optional HTTP and two empty caches | Thin, REST and Java agreed on the node and visibility. The selected primary count was zero. |
-| TLS and login | The CE built-in provider accepted the authenticated thin connections from Java and Go. Both clients matched INACTIVE and ACTIVE states and the same server UUID. Java before and after matched the two names (`orders`, `products`) and selected `orders` primary count of 37. The server also confirmed three entries in `products` before and after the app check. The initial inventory contained no entry counts. A wrong password returned reachable, denied and no snapshot. Untrusted and wrong-name certificates failed validation. A separate Go test checked that TLS failure caused no plaintext retry. |
+| TLS and login with REST disabled | The CE built-in provider accepted the authenticated thin connections from Java and Go. Both clients matched INACTIVE and ACTIVE states and the same server UUID. Java before and after matched the two names (`orders`, `products`) and selected `orders` primary count of 37. The server also confirmed three entries in `products` before and after the app check. The initial inventory contained no entry counts. A wrong password returned reachable, denied and no snapshot. Untrusted and wrong-name certificates failed validation. A separate Go test checked that TLS failure caused no plaintext retry. |
 | Linux ZIP smoke | UID 65534, read-only container root, no external network. The checksum, extraction, executable bit, startup, embedded page and script, two demo profiles and selected count passed. This was an HTTP smoke check without a Linux browser. |
 
 The embedded Java fixture activates its own fresh secured node after the inactive check. Only the embedded Java fixture seeds integer pairs into its own two initially empty caches. It accepts no endpoint and requires a new working directory. ClusterGauge reads only the requested aggregate. Its work directory lives on temporary memory storage. Authentication uses the built-in initial account only inside the temporary isolated node. It does not establish least-privilege access on a configured deployment. The app limits its own operations to reads. No external cluster, OpenShift, multi-server authenticated cluster, deployment CA, mutual TLS or enterprise provider was tested.
 
 ## Remaining acceptance checks
 
-Windows x64, Linux x64 and macOS x64 were built only. There was no authorized Windows test environment. The shared v0.1.0 artifact has not been exercised on GitHub. The macOS ARM64 launch command passed locally. Clean-machine GUI startup, signed distribution and independent review remain open. See [release review](release-review.md). The checksums establish byte integrity when compared against a trusted copy. They do not establish publisher identity.
+Windows 11, SmartScreen, standard-user desktop startup on a clean machine and managed-device policies remain untested. The hosted jobs do not establish production or OpenShift compatibility. Review the [release checklist](release-review.md) before extending any platform claim.

@@ -11,7 +11,7 @@
 
 The native thin subset is experimental. Plaintext requires numeric loopback and explicit local-test opt-in. Secure profiles use `thin+tls://` and require a verified certificate, matching hostname and credentials from a pipe. The Java reference is test-only. No trial, commercial edition, production endpoint or external cluster is part of these checks.
 
-GridGain CE is the primary preview target. Only the disposable Java test server activates its own fresh isolated node and seeds 37 orders and 3 products. The Go app contains no seeding or activation command. Real deployments and OpenShift remain unverified. See the [preview check record](docs/preview-checks.md) and [release review](docs/release-review.md) for exact scope, platform checks and outstanding work.
+GridGain CE is the primary v0.1.0 target. Only the disposable Java test server activates its own fresh isolated node and seeds 37 orders and 3 products. The Go app contains no seeding or activation command. Real deployments and OpenShift remain unverified. See the [platform matrix](docs/preview-checks.md#platform-matrix) and [release review](docs/release-review.md) for exact scope, platform checks and outstanding work.
 
 ## Original Ignite requirements
 

@@ -1,6 +1,6 @@
 # ClusterGauge
 
-**v0.1.0 release candidate** · [Release notes](docs/v0.1.0.md) · [Platform checks](docs/preview-checks.md)
+**[Download v0.1.0](https://github.com/vasylskliarov/clustergauge/releases/tag/v0.1.0)** · [Release notes](docs/v0.1.0.md) · [Platform checks](docs/preview-checks.md#platform-matrix)
 
 **Portable, read-only diagnostics for GridGain Community Edition and Apache Ignite.** Check which cluster differs from its expected state, inspect a cache and compare two snapshots from the same source.
 
@@ -8,19 +8,24 @@ The offline demo shows two synthetic clusters. Atlas East has all six expected s
 
 Created by [**Vasyl Skliarov**](https://github.com/vasylskliarov) · [LinkedIn](https://www.linkedin.com/in/skliarov/) · [X](https://x.com/VasylSkliarov) · [Dev email](mailto:skliarov.dev@gmail.com)
 
-[Watch the 19-second demo](marketing/walkthrough.webm) · [Tested platforms](#local-verification) · [Get help](SUPPORT.md)
+[Watch the 19-second demo](marketing/walkthrough.webm) · [Website](https://vasylskliarov.github.io/clustergauge/) · [Get help](SUPPORT.md)
 
 ## Run the offline demo
 
-**From a v0.1.0 ZIP** (unsigned local candidate)
+**From a v0.1.0 ZIP** — no installer, Go, Java or Node.js required.
 
-1. Choose the archive for your OS and processor, such as `clustergauge-v0.1.0-darwin-arm64.zip`. Apple Silicon uses `darwin-arm64`. Most Windows PCs use `windows-amd64`. Compare the ZIP's SHA-256 with the matching line in `SHA256SUMS` and extract all files.
-2. Launch `ClusterGauge.exe` on Windows or run `./ClusterGauge` in the extracted folder on macOS or Linux. The app requires no installer, Go, Java or Node.js. Follow your workstation's application policy.
-3. The browser opens the offline dashboard. If needed, copy the complete local URL printed in the terminal. Keep that terminal open. Press Ctrl+C to stop.
+1. Open [the v0.1.0 release](https://github.com/vasylskliarov/clustergauge/releases/tag/v0.1.0). Under **Assets**, download the ZIP for your computer and [SHA256SUMS](https://github.com/vasylskliarov/clustergauge/releases/download/v0.1.0/SHA256SUMS). The two source code archives require a separate build.
+2. In the download folder, use the command below for your system. Replace `name.zip` with the full ZIP filename. Match the entire SHA-256 hash to the line for that filename in `SHA256SUMS`. Stop if it differs.
+3. Extract all files. Open `ClusterGauge.exe` on Windows or run `./ClusterGauge` in the extracted folder on macOS or Linux.
+4. Keep the terminal open. If the browser stays closed, copy the full local URL printed in the terminal into your browser. Press Ctrl+C to stop.
 
-Apple Silicon and Linux ARM64 have local launch evidence. Windows x64, Intel Mac and Linux x64 are build targets awaiting execution. If your OS blocks the unsigned app, follow your application policy and stop.
+| System | ZIP filename ending | Check one ZIP |
+| --- | --- | --- |
+| macOS | Apple silicon `darwin-arm64.zip` or Intel `darwin-amd64.zip` | `shasum -a 256 name.zip` |
+| Windows x64 | `windows-amd64.zip` | PowerShell `Get-FileHash .\name.zip -Algorithm SHA256` |
+| Linux | x64 `linux-amd64.zip` or ARM64 `linux-arm64.zip` | `sha256sum name.zip` |
 
-To verify a ZIP before opening it, use a trusted copy of `SHA256SUMS`. In the archive folder run `shasum -a 256 name.zip` on macOS, `sha256sum name.zip` on Linux or `Get-FileHash .\name.zip -Algorithm SHA256` in Windows PowerShell. Replace `name.zip` with the actual filename. Compare the complete hash with the line for that file. Stop if it differs.
+**All builds are unsigned. The macOS builds are not notarized.** If your system blocks the app, stop and follow your application policy. Windows 11 and SmartScreen have not been tested. See the [platform matrix](docs/preview-checks.md#platform-matrix) for the exact environments used.
 
 **From source**, install [Go 1.26.12](https://go.dev/dl/). Open Terminal or PowerShell in the folder containing `go.mod` and run
 
@@ -61,9 +66,9 @@ For a standalone executable on macOS, build once with `go build -o bin/clusterga
 
 The stock [Community Edition image](https://hub.docker.com/r/gridgain/community/tags) accepted the [Java thin client](https://www.gridgain.com/docs/gridgain8/latest/developers-guide/thin-clients/java-thin-client) on 10800 in our isolated check. There was no HTTP listener on 8080. The Go binary implements a small subset of the binary protocol directly. It never follows node addresses or retries other ports. It requires the cluster API and cluster groups feature bits. A successful handshake does not establish a product version or edition.
 
-### Limits of this preview
+### Adapter limitations
 
-The adapters are experimental. Results cover the local test configurations below. No remote network, OpenShift, production certificate authority, mutual TLS, least-privilege account or multi-server deployment was verified. The application restricts what it requests. The operator controls the actual account privileges. Thin does not return cache metrics or schemas in this implementation. Live coverage is partial.
+The adapters are experimental. Results cover the local test configurations below. Production and OpenShift deployments remain untested. The checks did not cover a remote network, a production certificate authority, mutual TLS, a least-privilege account or a multi-server cluster. The application restricts what it requests. The operator controls the actual account privileges. Thin does not return cache metrics or schemas in this implementation. Live coverage is partial.
 
 ## Check approved endpoints
 
@@ -82,7 +87,7 @@ Live mode requires an explicitly selected settings file. For REST, use only endp
 ]
 ```
 
-For a pre-approved CE connector that already uses [TLS](https://www.gridgain.com/docs/gridgain8/latest/administrators-guide/security/ssl-tls) and [built-in Ignite authentication](https://www.gridgain.com/docs/gridgain8/latest/administrators-guide/security/authentication), set `"endpoint": "thin+tls://cluster.example.invalid:10800"` with the approved hostname and port. Supply its login through `-auth-stdin`. TLS 1.2 or newer, a trusted chain and a matching DNS name or IP address are required. The client uses the system trust roots. It does not retry plaintext or switch addresses after a TLS failure. Client certificates and enterprise authentication providers are outside this preview.
+For a pre-approved CE connector that already uses [TLS](https://www.gridgain.com/docs/gridgain8/latest/administrators-guide/security/ssl-tls) and [built-in Ignite authentication](https://www.gridgain.com/docs/gridgain8/latest/administrators-guide/security/authentication), set `"endpoint": "thin+tls://cluster.example.invalid:10800"` with the approved hostname and port. Supply its login through `-auth-stdin`. TLS 1.2 or newer, a trusted chain and a matching DNS name or IP address are required. The client uses the system trust roots. It does not retry plaintext or switch addresses after a TLS failure. Client certificates and enterprise authentication providers are outside the scope of v0.1.0.
 
 To try a pre-approved disposable local CE thin connector, use its exact numeric loopback URL, for example `"endpoint": "thin://127.0.0.1:10800"`, with `"localTest": true` and the correct expected server count. Plain thin connections are restricted to loopback. No credentials are accepted for them.
 
@@ -122,30 +127,35 @@ sh tests/gridgain/secure.sh
 
 The separate secure fixture uses the built-in CE authentication provider, an in-memory test certificate and an ephemeral persistent data region on tmpfs. The embedded Java fixture first reports INACTIVE, then activates only its own isolated node. Its test-only Java process seeds 37 synthetic orders and 3 products. Java and Go compare the server UUID, state, visible names and the primary count of 37 for `orders`. The app never reads the records. A wrong password must return a denial. An untrusted chain and a mismatched host must both fail before login. ClusterGauge has no activation command.
 
-### Verify the v0.1.0 candidate
+### Verify the v0.1.0 release
 
-Use exactly Go 1.26.12. Run `python3 scripts/package.py` to build five archives, `PROVENANCE.json` and `SHA256SUMS` in `dist/v0.1.0/`. Standalone executables are in `dist/`. Run `./ClusterGauge -version` from the extracted folder to confirm the version. The provenance file records build inputs, tool versions and binary hashes. Reproduce the archives with the same Go, Python and zlib versions. On macOS run `(cd dist/v0.1.0 && shasum -a 256 -c SHA256SUMS)`. On Linux use `sha256sum -c SHA256SUMS` in that directory. These checksums verify file integrity and are not a digital signature. Run `sh scripts/smoke-linux.sh` to test the native Linux ZIP in the local CE image without starting Java. Run `python3 scripts/smoke-archive.py` with the entire set present to verify all checksums and launch the matching ZIP on the current computer.
+[GitHub Actions run 49248060798](https://github.com/vasylskliarov/clustergauge/actions/runs/49248060798) packaged the five ZIPs twice, compared the manifests and passed one set to five native jobs. The downloaded release ZIPs and `SHA256SUMS` matched the hashes logged by the jobs. See [how to verify the complete set](docs/preview-checks.md#verify-the-published-files).
 
-The [CI workflow](.github/workflows/checks.yml) builds on Linux, checks repeatability and passes a single candidate set to the five native jobs. Each job checks the manifest digest from the build job, all file hashes, the native executable and its version, then opens the local HTTP dashboard without rebuilding. A future CI run will keep this artifact for seven days. The [previous PR run](https://github.com/vasylskliarov/clustergauge/actions/runs/49245265976) launched five independently built preview ZIPs but failed its Ignite check. This candidate awaits a fresh hosted run with the corrected fixture lifecycle. Docker checks run separately.
+Each job checked the version and launched its matching executable with `-open=false`. It checked the embedded UI files, two demo profiles and one selected cache count over loopback HTTP. All five passed on Windows Server 2025 x64, macOS Apple silicon and Intel, and Linux ARM64 and x64. Desktop browser launch and OS security prompts require separate checks.
+
+### Build and check local packages
+
+Use Go 1.26.12 and run `python3 scripts/package.py`. It writes standalone binaries to `dist/` and five ZIPs, `PROVENANCE.json` and `SHA256SUMS` to `dist/v0.1.0/`. The provenance record includes tool versions and source and binary hashes. Use the same Go, Python and zlib versions for repeat builds. A local build can produce a different manifest.
+
+Run `python3 scripts/smoke-archive.py` with the full local set present to verify the checksums and start the matching ZIP. Run `sh scripts/smoke-linux.sh` for the isolated Linux check in the local CE image. The [workflow](.github/workflows/checks.yml) runs the Ignite fixture. The GridGain CE container tests run separately.
 
 ### Preview the website
 
-Run `npm run preview:marketing` with Node.js 20 or later and open the address it prints. The static [site](marketing/) contains a synthetic cluster diagram, screenshots and an optional video. The URL in its metadata is reserved for a future deployment. See [contributing](CONTRIBUTING.md) to refresh the assets.
+Run `npm run preview:marketing` with Node.js 20 or later and open the address it prints. The static [site](marketing/) contains a synthetic cluster diagram, screenshots and an optional video. The [public site](https://vasylskliarov.github.io/clustergauge/) is served from a separate branch. The local preview may differ. See [contributing](CONTRIBUTING.md) to refresh the assets.
 
 ## Local verification
 
-See the [preview check record](docs/preview-checks.md) for exact commands, fixture coverage and outstanding checks.
+These local checks used a pre-release build and disposable fixtures. The [verification record](docs/preview-checks.md) lists the commands and reports the hosted checks of the published ZIPs separately.
 
 | Target | Evidence |
 | --- | --- |
 | macOS arm64, Chrome at 1280×720 | Demo and disposable integration launched locally. Mouse, keyboard, switching, filtering and comparisons checked. |
 | GridGain CE 8.9.39, OpenJDK 17, Linux arm64 container | Go thin and bundled Java client agreed on ACTIVE state, the server UUID and visible names. A second configuration exposed two empty caches, primary count zero and REST. No CE desktop browser or remote thin test. |
 | Ignite 2.17.0, local HTTP | Two independent single-server clusters, one with a client. Compared version, active state, topology, two visible caches per cluster and zero primary entries with the Java API. |
-| CE 8.9.39 secure thin | Java and Go matched INACTIVE and ACTIVE states, the server UUID, the two cache names and 37 primary orders. Incorrect password, untrusted certificate and hostname mismatch rejected. The isolated server held 37 synthetic orders and 3 products. |
+| CE 8.9.39 secure thin, REST disabled | Java and Go matched INACTIVE and ACTIVE states, the server UUID, the two cache names and 37 primary orders. Incorrect password, untrusted certificate and hostname mismatch rejected. The isolated server held 37 synthetic orders and 3 products. |
 | HTTPS form credentials, denied, missing fields, timeout, redirect, counter reset | Local test servers or synthetic data only. No authenticated Apache Ignite installation tested. |
 | Linux arm64 archive | Non-root UID 65534, network disabled, read-only root filesystem. Checked checksum, extraction, startup, embedded files, fleet and selected count over loopback. No graphical browser used on Linux. |
-| Windows x64, macOS x64 and Linux x64 | Cross-compiled only. No clean-machine acceptance run. |
-| Other Ignite versions, multi-server REST behavior and hosted CI for v0.1.0 | Unverified. No Ignite 3 support claimed. |
+| Other Ignite versions and multi-server REST behavior | Unverified. No Ignite 3 support claimed. |
 
 [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Review checklist](docs/release-review.md)
 

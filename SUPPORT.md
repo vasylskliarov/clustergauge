@@ -5,7 +5,7 @@ Start with the [offline walkthrough](README.md#walk-through-an-incident). It nee
 | Symptom | What to check |
 | --- | --- |
 | No browser opened | Leave the terminal open. Copy the full local URL it printed, including the port, into a browser on the same computer. |
-| The operating system blocks the preview | Stop and follow your application policy. The local archives are unsigned. Do not bypass warnings. |
+| The operating system blocks ClusterGauge | Stop and follow your application policy. The [v0.1.0 builds](docs/preview-checks.md#platform-matrix) are unsigned and the macOS builds are not notarized. Windows 11 and SmartScreen remain untested. Do not bypass warnings. |
 | A configured profile says Unchecked | The app waits for a manual refresh. Check the approved profile and refresh only that profile. |
 | TLS validation failed | Ask the operator to confirm the approved hostname, certificate chain and system trust. Do not disable verification or switch to plaintext. |
 | Access denied | Ask the operator to check the account and permitted read operations. Avoid repeated login attempts. |

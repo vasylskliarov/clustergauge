@@ -1,6 +1,6 @@
 # Contributing to ClusterGauge
 
-Start with the [project brief](PROJECT.md) and [local checks](docs/preview-checks.md). ClusterGauge is an independent Apache-2.0 project maintained by [Vasyl Skliarov](https://github.com/vasylskliarov).
+Start with the [project brief](PROJECT.md) and [local and hosted checks](docs/preview-checks.md). ClusterGauge is an independent Apache-2.0 project maintained by [Vasyl Skliarov](https://github.com/vasylskliarov).
 
 ## Make a small change
 
@@ -23,7 +23,7 @@ On Windows, build `bin/clustergauge.exe`. The optional integration tests require
 
 ## Static site
 
-Run `npm run preview:marketing` and open the printed loopback URL. The site uses the project prefix `/clustergauge/`. All assets live directly in `marketing/`. No cluster or installation is needed to serve the site with Node.js. The public URL in metadata is a deployment target. The preview command does not deploy anything.
+Run `npm run preview:marketing` and open the printed loopback URL. The site uses the project prefix `/clustergauge/`. All assets live directly in `marketing/`. No cluster or installation is needed to serve the site with Node.js. The [public site](https://vasylskliarov.github.io/clustergauge/) is deployed separately. The local preview may still show pre-release copy. For the current downloads and runner results, refer to the [release verification record](docs/preview-checks.md).
 
 - `npm run test:marketing -- --screenshots` saves desktop and mobile review images under `bin/review/`. Add `--social` to regenerate the 1200×630 share card from the page.
 - `npm run test:browser -- --screenshots` updates the three synthetic app captures in `marketing/`. Check the README links and captions after a change.
