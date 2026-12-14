@@ -18,6 +18,11 @@ import (
 //go:embed web/index.html web/*.js web/style.css web/mark.svg
 var assets embed.FS
 
+//go:embed VERSION
+var versionFile string
+
+var version = strings.TrimSpace(versionFile)
+
 func dashboard(host string, demo demoSource, live ...*igniteSource) http.Handler {
 	slots := make(chan struct{}, 16)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -141,6 +146,7 @@ func launch(url string) error {
 }
 
 func main() {
+	showVersion := flag.Bool("version", false, "print the ClusterGauge version and exit")
 	browse := flag.Bool("open", true, "open the local dashboard in the default browser")
 	config := flag.String("profiles", "", "read approved REST or CE thin profiles from a local JSON file (default: offline demo)")
 	auth := flag.Bool("auth-stdin", false, "read per-profile HTTPS or thin TLS credentials from a pipe")
@@ -149,6 +155,10 @@ func main() {
 		flag.PrintDefaults()
 	}
 	flag.Parse()
+	if *showVersion {
+		fmt.Println("ClusterGauge", version)
+		return
+	}
 	live, err := readProfiles(*config, *auth)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -165,7 +175,7 @@ func main() {
 	if len(live) > 0 {
 		mode = "Configured profiles · manual refresh"
 	}
-	fmt.Printf("ClusterGauge · %s\nOpen %s in your browser. Press Ctrl+C to stop.\n", mode, url)
+	fmt.Printf("ClusterGauge %s · %s\nOpen %s in your browser. Press Ctrl+C to stop.\n", version, mode, url)
 	if *browse {
 		go func() {
 			if launch(url) != nil {

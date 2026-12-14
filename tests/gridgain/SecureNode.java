@@ -1,5 +1,7 @@
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.*;
 import java.security.cert.CertificateFactory;
 import java.security.spec.PKCS8EncodedKeySpec;
@@ -41,6 +43,19 @@ public class SecureNode {
         return ctx;
     }
 
+    // Synthetic integers only. This helper is compiled inside the isolated CE
+    // container. It never accepts a cluster address or an existing data store.
+    static void seed(Ignite node) {
+        if (node.cluster().nodes().size() != 1 || node.cluster().state() != ClusterState.ACTIVE)
+            throw new IllegalStateException();
+        IgniteCache<Integer, Integer> orders = node.cache("orders");
+        IgniteCache<Integer, Integer> products = node.cache("products");
+        if (orders.sizeLong(CachePeekMode.PRIMARY) != 0 || products.sizeLong(CachePeekMode.PRIMARY) != 0)
+            throw new IllegalStateException();
+        for (int i = 0; i < 37; i++) orders.put(i, i);
+        for (int i = 0; i < 3; i++) products.put(i, i);
+    }
+
     static void report(Ignite node, IgniteClient client, ClusterState state) {
         var nodes = client.cluster().nodes();
         var id = node.cluster().localNode().id();
@@ -53,7 +68,8 @@ public class SecureNode {
             if (!names.equals(Set.of("orders", "products")) ||
                 !names.equals(new TreeSet<>(node.cacheNames()))) throw new IllegalStateException();
             long count = client.cache("orders").size(CachePeekMode.PRIMARY);
-            if (count != 0 || count != node.cache("orders").sizeLong(CachePeekMode.PRIMARY))
+            if (count != 37 || count != node.cache("orders").sizeLong(CachePeekMode.PRIMARY) ||
+                node.cache("products").sizeLong(CachePeekMode.PRIMARY) != 3)
                 throw new IllegalStateException();
             details = " " + String.join(",", names) + " " + count;
         }
@@ -63,6 +79,7 @@ public class SecureNode {
 
     static void check() throws Exception {
         if (!"8.9.39".equals(System.getenv("CLUSTERGAUGE_CE_TLS"))) throw new IllegalStateException();
+        Files.createDirectory(Path.of("/work/node"));
         String local = "127.0.0.1";
         var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.US_ASCII));
         byte[] cert = Base64.getDecoder().decode(input.readLine());
@@ -104,6 +121,7 @@ public class SecureNode {
                 // Only the embedded test server can activate its own fresh cluster.
                 // No client command, external endpoint or pre-existing data directory.
                 node.cluster().state(ClusterState.ACTIVE);
+                seed(node);
                 report(node, client, ClusterState.ACTIVE);
                 input.readLine();
                 report(node, client, ClusterState.ACTIVE);

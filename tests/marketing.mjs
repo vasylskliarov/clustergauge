@@ -39,6 +39,8 @@ try {
       assert.fail("Cannot reach " + locator);
     }
     await fits();
+    await page.getByText("v0.1.0 candidate", {exact:false}).first().waitFor();
+    await page.getByText(/37 primary entries in orders/).waitFor();
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), canonical);
     for (const [key, value] of [["url", canonical], ["image", canonical + "social.png"]]) {
       assert.equal(await page.locator('meta[property="og:' + key + '"]').getAttribute("content"), value);

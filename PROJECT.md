@@ -6,10 +6,10 @@ The default launch remains the offline demo. The local GridGain Community Editio
 
 | Target | Verified locally | Still open |
 | --- | --- | --- |
-| GridGain CE 8.9.39 | Go thin and bundled Java client, optional REST, plus a separate TLS fixture with built-in login, INACTIVE and ACTIVE states, two empty caches and one selected primary count | External deployments, OpenShift, nonempty authenticated caches, other editions and versions |
+| GridGain CE 8.9.39 | Go thin and bundled Java client, optional REST, plus a separate TLS fixture with built-in login, INACTIVE and ACTIVE states, two seeded caches and an orders primary count of 37 | External deployments, OpenShift, multi-server authenticated clusters, other editions and versions |
 | Apache Ignite 2.17.0 | Go REST adapter in Chrome with two independent clusters, each with one server | Multiple servers per cluster, TLS and login on a real deployment |
 
-See the [run instructions and verification matrix](README.md#local-verification). GridGain CE 8.9.39 is the primary preview target. Apache Ignite 2.17.0 is an additional REST target. The local website and desktop build checks are documented in the [review checklist](docs/release-review.md). The following milestones describe the original Ignite scope.
+See the [run instructions and verification matrix](README.md#local-verification). GridGain CE 8.9.39 is the primary v0.1.0 target. The build toolchain is Go 1.26.12. Apache Ignite 2.17.0 is an additional REST target. The local website and desktop build checks are documented in the [review checklist](docs/release-review.md). The following milestones describe the original Ignite scope.
 
 ## User and goal
 

@@ -9,19 +9,21 @@ local_docker() { docker --host "$host" "$@"; }
 image=gridgain/community:8.9.39-openjdk17
 arch=$(local_docker image inspect "$image" --format '{{.Architecture}}')
 case "$arch" in arm64|amd64) ;; *) exit 1 ;; esac
-file=clustergauge-preview-linux-$arch.zip
-digest=$(awk -v file="$file" '$2 == file { print $1 }' dist/preview/SHA256SUMS)
+version=$(cat VERSION)
+file=clustergauge-$version-linux-$arch.zip
+digest=$(awk -v file="$file" '$2 == file { print $1 }' "dist/$version/SHA256SUMS")
 test -n "$digest"
 id=$(local_docker create --network none --read-only --user 65534:65534 \
-    --mount "type=bind,source=$PWD/dist/preview/$file,target=/tmp/preview.zip,readonly" \
+    --mount "type=bind,source=$PWD/dist/$version/$file,target=/tmp/preview.zip,readonly" \
     --tmpfs /work:rw,exec,nosuid,nodev,size=32m,uid=65534,gid=65534 \
     --cap-drop ALL --security-opt no-new-privileges --memory=128m --cpus=1 \
-    -e DIGEST="$digest" --entrypoint sh "$image" -ec '
+    -e VERSION="$version" -e DIGEST="$digest" --entrypoint sh "$image" -ec '
         test "$(id -u)" = 65534
         cd /work
         echo "$DIGEST  /tmp/preview.zip" | sha256sum -c -
         unzip -q /tmp/preview.zip
         test -x ./ClusterGauge
+        test "$(./ClusterGauge -version)" = "ClusterGauge $VERSION"
         ./ClusterGauge -open=false >launch.txt 2>&1 &
         pid=$!
         trap "kill $pid 2>/dev/null || true" EXIT

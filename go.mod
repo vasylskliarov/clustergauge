@@ -1,3 +1,3 @@
 module github.com/vasylskliarov/clustergauge
 
-go 1.20
+go 1.26.12

@@ -135,7 +135,7 @@ func TestSecureCE(t *testing.T) {
 	fmt.Fprintln(in, "START_FIXTURE")
 	active := readReference()
 	if len(active) != 5 || active[1] != "ACTIVE" || active[2] != initial[2] ||
-		active[3] != "orders,products" || active[4] != "0" {
+		active[3] != "orders,products" || active[4] != "37" {
 		t.Fatal("unexpected active Java fixture")
 	}
 	for _, tc := range []struct {

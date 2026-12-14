@@ -1,5 +1,7 @@
 # ClusterGauge
 
+**v0.1.0 release candidate** · [Release notes](docs/v0.1.0.md) · [Platform checks](docs/preview-checks.md)
+
 **Portable, read-only diagnostics for GridGain Community Edition and Apache Ignite.** Check which cluster differs from its expected state, inspect a cache and compare two snapshots from the same source.
 
 The offline demo shows two synthetic clusters. Atlas East has all six expected servers. Boreal West has five, reports `ACTIVE_READ_ONLY` and has a reset reads counter on `west-01`. Local integration checks cover GridGain CE 8.9.39 and Apache Ignite 2.17.0.
@@ -10,17 +12,17 @@ Created by [**Vasyl Skliarov**](https://github.com/vasylskliarov) · [LinkedIn](
 
 ## Run the offline demo
 
-**From a preview ZIP** (local builds only, no published release)
+**From a v0.1.0 ZIP** (unsigned local candidate)
 
-1. Choose the archive for your OS and processor. Apple Silicon uses `darwin-arm64`. Most Windows PCs use `windows-amd64`. Compare the ZIP's SHA-256 with the matching line in `SHA256SUMS` and extract all files.
-2. Launch `ClusterGauge.exe` on Windows or run `./ClusterGauge` in the extracted folder on macOS or Linux. The unsigned preview requires no installer, Go, Java or Node.js. Follow your workstation's application policy.
+1. Choose the archive for your OS and processor, such as `clustergauge-v0.1.0-darwin-arm64.zip`. Apple Silicon uses `darwin-arm64`. Most Windows PCs use `windows-amd64`. Compare the ZIP's SHA-256 with the matching line in `SHA256SUMS` and extract all files.
+2. Launch `ClusterGauge.exe` on Windows or run `./ClusterGauge` in the extracted folder on macOS or Linux. The app requires no installer, Go, Java or Node.js. Follow your workstation's application policy.
 3. The browser opens the offline dashboard. If needed, copy the complete local URL printed in the terminal. Keep that terminal open. Press Ctrl+C to stop.
 
 Apple Silicon and Linux ARM64 have local launch evidence. Windows x64, Intel Mac and Linux x64 are build targets awaiting execution. If your OS blocks the unsigned app, follow your application policy and stop.
 
 To verify a ZIP before opening it, use a trusted copy of `SHA256SUMS`. In the archive folder run `shasum -a 256 name.zip` on macOS, `sha256sum name.zip` on Linux or `Get-FileHash .\name.zip -Algorithm SHA256` in Windows PowerShell. Replace `name.zip` with the actual filename. Compare the complete hash with the line for that file. Stop if it differs.
 
-**From source**, install [Go](https://go.dev/dl/) 1.20 or later. Open Terminal or PowerShell in the folder containing `go.mod` and run
+**From source**, install [Go 1.26.12](https://go.dev/dl/). Open Terminal or PowerShell in the folder containing `go.mod` and run
 
 ```sh
 go run .
@@ -53,7 +55,7 @@ For a standalone executable on macOS, build once with `go build -o bin/clusterga
 | Test target | Setting | Coverage |
 | --- | --- | --- |
 | GridGain CE 8.9.39, stock modules | Experimental `thin://` for local disposable nodes | State, server and client IDs, visible cache names and a selected primary count. No version, schema or metrics. Plaintext is loopback-only. |
-| GridGain CE 8.9.39, TLS and built-in authentication | Experimental `thin+tls://` | Same read-only operations. Verified login, INACTIVE and ACTIVE states, one server UUID, two visible caches and a selected primary count in a networkless container. |
+| GridGain CE 8.9.39, TLS and built-in authentication | Experimental `thin+tls://` | Same read-only operations. Verified login, INACTIVE and ACTIVE states, one server UUID, two visible caches and 37 selected primary entries in a networkless container. |
 | GridGain CE 8.9.39 with existing HTTP module | REST | Version, explicit state, topology, visible caches, available types, selected size and node-local reads. |
 | Apache Ignite 2.17.x with existing HTTP module | REST | Same REST operations. Tested version 2.17.0. |
 
@@ -118,13 +120,17 @@ sh tests/gridgain/check.sh
 sh tests/gridgain/secure.sh
 ```
 
-The separate secure fixture uses the built-in CE authentication provider, an in-memory test certificate and an ephemeral persistent data region on tmpfs. The embedded Java fixture first reports INACTIVE, then activates only its own isolated node with two empty caches. Java and Go compare the server UUID, state, visible names and the primary count for `orders`. A wrong password must return a denial. An untrusted chain and a mismatched host must both fail before login. ClusterGauge has no activation command.
+The separate secure fixture uses the built-in CE authentication provider, an in-memory test certificate and an ephemeral persistent data region on tmpfs. The embedded Java fixture first reports INACTIVE, then activates only its own isolated node. Its test-only Java process seeds 37 synthetic orders and 3 products. Java and Go compare the server UUID, state, visible names and the primary count of 37 for `orders`. The app never reads the records. A wrong password must return a denial. An untrusted chain and a mismatched host must both fail before login. ClusterGauge has no activation command.
 
-Run `python3 scripts/package.py` to build executables, five preview archives, `PROVENANCE.json` and `SHA256SUMS` in `dist/preview/` (standalone executables are in `dist/`). The provenance file records build inputs, tool versions and binary hashes. Reproduce the archives with the same Go, Python and zlib versions. On macOS run `(cd dist/preview && shasum -a 256 -c SHA256SUMS)`. On Linux use `sha256sum -c SHA256SUMS` in that directory. These checksums verify file integrity and are not a digital signature. Run `sh scripts/smoke-linux.sh` to test the native Linux ZIP in the local CE image without starting Java. Run `python3 scripts/smoke-archive.py` to verify and launch the matching ZIP on the current computer. The [CI workflow](.github/workflows/checks.yml) defines a separate native ZIP launch for each of the five targets plus Go, frontend, site, Ignite and repeatability checks. The workflow has not run on GitHub. Docker checks run separately.
+### Verify the v0.1.0 candidate
+
+Use exactly Go 1.26.12. Run `python3 scripts/package.py` to build five archives, `PROVENANCE.json` and `SHA256SUMS` in `dist/v0.1.0/`. Standalone executables are in `dist/`. Run `./ClusterGauge -version` from the extracted folder to confirm the version. The provenance file records build inputs, tool versions and binary hashes. Reproduce the archives with the same Go, Python and zlib versions. On macOS run `(cd dist/v0.1.0 && shasum -a 256 -c SHA256SUMS)`. On Linux use `sha256sum -c SHA256SUMS` in that directory. These checksums verify file integrity and are not a digital signature. Run `sh scripts/smoke-linux.sh` to test the native Linux ZIP in the local CE image without starting Java. Run `python3 scripts/smoke-archive.py` with the entire set present to verify all checksums and launch the matching ZIP on the current computer.
+
+The [CI workflow](.github/workflows/checks.yml) builds on Linux, checks repeatability and passes a single candidate set to the five native jobs. Each job checks the manifest digest from the build job, all file hashes, the native executable and its version, then opens the local HTTP dashboard without rebuilding. A future CI run will keep this artifact for seven days. The [previous PR run](https://github.com/vasylskliarov/clustergauge/actions/runs/49245265976) launched five independently built preview ZIPs but failed its Ignite check. This candidate awaits a fresh hosted run with the corrected fixture lifecycle. Docker checks run separately.
 
 ### Preview the website
 
-Run `npm run preview:marketing` with Node.js 20 or later and open the address it prints. The static [site](marketing/) contains a synthetic cluster diagram, screenshots and an optional video. The published URL in its metadata is reserved for a future deployment. See [contributing](CONTRIBUTING.md) to refresh the assets.
+Run `npm run preview:marketing` with Node.js 20 or later and open the address it prints. The static [site](marketing/) contains a synthetic cluster diagram, screenshots and an optional video. The URL in its metadata is reserved for a future deployment. See [contributing](CONTRIBUTING.md) to refresh the assets.
 
 ## Local verification
 
@@ -135,11 +141,11 @@ See the [preview check record](docs/preview-checks.md) for exact commands, fixtu
 | macOS arm64, Chrome at 1280×720 | Demo and disposable integration launched locally. Mouse, keyboard, switching, filtering and comparisons checked. |
 | GridGain CE 8.9.39, OpenJDK 17, Linux arm64 container | Go thin and bundled Java client agreed on ACTIVE state, the server UUID and visible names. A second configuration exposed two empty caches, primary count zero and REST. No CE desktop browser or remote thin test. |
 | Ignite 2.17.0, local HTTP | Two independent single-server clusters, one with a client. Compared version, active state, topology, two visible caches per cluster and zero primary entries with the Java API. |
-| CE 8.9.39 secure thin | Java and Go matched INACTIVE and ACTIVE states, the server UUID, orders and products, and zero primary orders. Incorrect password, untrusted certificate and hostname mismatch rejected. Only the isolated, empty fixture was tested. |
+| CE 8.9.39 secure thin | Java and Go matched INACTIVE and ACTIVE states, the server UUID, the two cache names and 37 primary orders. Incorrect password, untrusted certificate and hostname mismatch rejected. The isolated server held 37 synthetic orders and 3 products. |
 | HTTPS form credentials, denied, missing fields, timeout, redirect, counter reset | Local test servers or synthetic data only. No authenticated Apache Ignite installation tested. |
 | Linux arm64 archive | Non-root UID 65534, network disabled, read-only root filesystem. Checked checksum, extraction, startup, embedded files, fleet and selected count over loopback. No graphical browser used on Linux. |
 | Windows x64, macOS x64 and Linux x64 | Cross-compiled only. No clean-machine acceptance run. |
-| Other Ignite versions, multi-server REST behavior and hosted CI | Unverified. No Ignite 3 support claimed. |
+| Other Ignite versions, multi-server REST behavior and hosted CI for v0.1.0 | Unverified. No Ignite 3 support claimed. |
 
 [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Review checklist](docs/release-review.md)
 

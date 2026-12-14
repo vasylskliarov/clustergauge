@@ -6,7 +6,7 @@ mkdir -p "$dest"
 if [ ! -f "$dest/lib/ignite-rest-http-2.17.0.jar" ]; then
   mvn -B -q -gs "$PWD/tests/ignite/settings.xml" -s "$PWD/tests/ignite/settings.xml" \
     -Dmaven.repo.local="$dest/m2" -f tests/ignite/pom.xml \
-    org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DoutputDirectory="$dest/lib"
+    org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DoutputDirectory="$dest/lib" >&2
 fi
 javac -proc:none -cp "$dest/lib/*" -d "$dest" tests/ignite/LocalNodes.java
 exec java -Xms128m -Xmx512m -XX:ActiveProcessorCount=2 \

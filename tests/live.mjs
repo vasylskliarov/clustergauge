@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { createInterface } from "node:readline";
+import { runFixture } from "./ignite/fixture.mjs";
 import { mkdtemp, writeFile, unlink, rmdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,19 +11,8 @@ import { chromium } from "playwright-core";
 const tmp = await mkdtemp(join(tmpdir(), "clustergauge-check-"));
 const path = join(tmp, "profiles.json");
 const java = spawn("sh", ["tests/ignite/start.sh"], { stdio: ["pipe","pipe","inherit"] });
-const closed = once(java, "close");
-const refs = [];
-const lines = createInterface({input:java.stdout});
 let server, browser;
-const watchdog = setTimeout(() => java.kill(), 180000);
-try {
-  await new Promise((resolve,reject) => {
-    lines.on("line", line => {
-      if (line.startsWith("REFERENCE ")) refs.push(line);
-      if (line.startsWith("READY.")) resolve();
-    });
-    lines.on("close", () => reject(new Error("Fixture stopped before reporting ready")));
-  });
+async function checkDashboard(refs) {
   assert.equal(refs.length, 2);
   const profiles = refs.map((line,i) => {
     const [,id,endpoint,version,state,servers,clients] = line.split(" ");
@@ -91,15 +80,14 @@ try {
     console.log("PASS",p.id,"· Java reference matches REST UI: version, state, server/client roles, visible caches, primary count; saved comparison isolated");
   }
   assert.deepEqual(errors,[]);
-  java.stdin.end("\n");
-  const [code] = await closed;
-  assert.equal(code,0);
+}
+
+try {
+  const refs = await runFixture(java, checkDashboard);
   assert.deepEqual(refs.slice(0,2),refs.slice(2));
   console.log("PASS Java reference unchanged after checks");
 } finally {
-  clearTimeout(watchdog);
   server?.kill();
-  if (java.exitCode===null) java.stdin.end("\n");
   await browser?.close();
   await unlink(path).catch(()=>{});
   await rmdir(tmp).catch(()=>{});

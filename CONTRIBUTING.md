@@ -4,7 +4,7 @@ Start with the [project brief](PROJECT.md) and [local checks](docs/preview-check
 
 ## Make a small change
 
-1. Use Go, Node.js 20 or later, npm and Chrome. Run `npm ci --ignore-scripts`. Edit TypeScript in `src/`, then run `npm run build`. Include the generated JavaScript in `web/` so the Go binary can be built offline.
+1. Use Go 1.26.12, Node.js 20 or later, npm and Chrome. Run `npm ci --ignore-scripts`. Edit TypeScript in `src/`, then run `npm run build`. Include the generated JavaScript in `web/` so the Go binary can be built offline.
 2. Keep the demo free of external requests. Use synthetic data and a fresh, explicitly authorized local fixture for integration checks. Keep destinations explicit and read operations narrowly scoped. Never add discovery, general commands, cluster mutations or key and value access.
 3. Test freshness, denied access, incomplete observations, endpoint isolation and keyboard access whenever affected. Run the relevant commands below. Mention which checks you ran, any skips and the exact environment in your pull request.
 4. Review the diff for secrets, private identifiers, test data, generated archives and unrelated changes. Do not commit credentials, local settings or files under `bin/` or `dist/`.
@@ -19,7 +19,7 @@ npm run test:browser
 npm run test:marketing
 ```
 
-On Windows, build `bin/clustergauge.exe`. The optional integration tests require the [isolated test setup](README.md#development-and-checks). The fixture may initialize its own temporary node. ClusterGauge itself must never perform that initialization.
+On Windows, build `bin/clustergauge.exe`. The optional integration tests require the [isolated test setup](README.md#development-and-checks). Only the secure Java fixture seeds two synthetic caches on its own fresh container node. ClusterGauge itself must never perform that initialization.
 
 ## Static site
 

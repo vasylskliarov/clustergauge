@@ -5,7 +5,7 @@
   "author": "Vasyl Skliarov <skliarov.dev@gmail.com> (https://github.com/vasylskliarov)",
   "scripts": {
     "build": "tsc",
-    "test": "node --test tests/model.test.mjs",
+    "test": "node --test tests/model.test.mjs tests/fixture.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:ignite": "node tests/live.mjs",
     "test:marketing": "node tests/marketing.mjs",
