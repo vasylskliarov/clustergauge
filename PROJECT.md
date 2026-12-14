@@ -19,6 +19,6 @@ An engineer on an approved workstation should be able to answer three questions 
 | 2 | Read-only REST adapter | Test against disposable Ignite 2.17.x only; compare results with official tools and label unavailable or incomplete data. |
 | 3 | Release readiness | Clean-machine launch checks on Windows, macOS, Linux; test suite, CI, installation guide for non-Go users, screenshots and a demo walkthrough. Document what was not tested. |
 
-No administration, arbitrary SQL, cache keys or values, cluster auto-discovery, telemetry, always-on service, employer systems or employer data. Exports, if implemented, are local, opt-in and redacted. Choose an open-source license and publication policy separately before making anything public.
+No administration, arbitrary SQL, cache keys or values, cluster auto-discovery, telemetry, always-on service, employer systems or employer data. Exports, if implemented, are local, opt-in and redacted. The repository is public under [Apache License 2.0](LICENSE). Review any code or artifacts before publishing them.
 
 The backend is Go and serves an embedded frontend in the existing browser; new runtime dependencies and desktop wrappers need a concrete justification. System views and richer adapters are later work, not initial release promises.
