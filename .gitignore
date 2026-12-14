@@ -1,0 +1,12 @@
+.DS_Store
+/bin/
+/dist/
+/node_modules/
+/coverage/
+.env
+.env.*
+!.env.example
+*.local.json
+/local-data/
+/snapshots/
+/exports/
